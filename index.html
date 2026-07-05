@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Стилист</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#211f1d;
+    --panel:#2b2825;
+    --stitch:#5a5450;
+    --parchment:#f0ece2;
+    --muted:#a89f93;
+    --thread:#a13d2f;
+    --thread-dim:#7a2e23;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{ background:var(--bg); color:var(--parchment); font-family:'Inter',sans-serif; }
+  body{
+    padding:26px 18px 60px;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  /* Signature: measuring-tape ticks along the very top */
+  .tape{
+    display:flex;
+    width:100%;
+    max-width:460px;
+    justify-content:space-between;
+    margin-bottom:22px;
+    opacity:0.55;
+  }
+  .tape span{
+    font-family:'Inter',sans-serif;
+    font-size:9px;
+    color:var(--muted);
+    border-left:1px solid var(--muted);
+    padding-left:3px;
+  }
+
+  header{ text-align:center; margin-bottom:22px; }
+  h1{
+    font-family:'Bodoni Moda', serif;
+    font-weight:700;
+    font-style:italic;
+    font-size:38px;
+    letter-spacing:0.5px;
+  }
+  .kicker{
+    font-size:11px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--thread);
+    margin-bottom:6px;
+  }
+
+  /* stitch divider — signature motif */
+  .stitch-divider{
+    width:100%;
+    max-width:460px;
+    height:1px;
+    margin:20px 0;
+    background-image:repeating-linear-gradient(90deg, var(--stitch) 0 6px, transparent 6px 12px);
+  }
+
+  .card{
+    width:100%;
+    max-width:460px;
+    background:var(--panel);
+    border-radius:4px;
+    padding:20px;
+    margin-bottom:16px;
+    border:1px solid rgba(240,236,226,0.06);
+  }
+
+  label.field-label{
+    display:block;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:8px;
+  }
+
+  textarea{
+    width:100%;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--stitch);
+    color:var(--parchment);
+    font-family:'Inter',sans-serif;
+    font-size:16px;
+    padding:6px 2px 12px;
+    resize:none;
+    min-height:64px;
+  }
+  textarea:focus{ outline:none; border-bottom-color:var(--thread); }
+  textarea::placeholder{ color:var(--muted); }
+
+  .swatch-upload{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-top:16px;
+    cursor:pointer;
+  }
+  .swatch-box{
+    width:52px; height:52px;
+    border:1px dashed var(--stitch);
+    border-radius:3px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    color:var(--muted);
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .swatch-box img{ width:100%; height:100%; object-fit:cover; }
+  .swatch-text{ font-size:13px; color:var(--muted); }
+  input[type=file]{ display:none; }
+
+  .ask-btn{
+    width:100%;
+    margin-top:20px;
+    background:var(--thread);
+    color:var(--parchment);
+    border:none;
+    font-family:'Bodoni Moda', serif;
+    font-weight:600;
+    font-size:16px;
+    padding:13px;
+    border-radius:3px;
+    cursor:pointer;
+    letter-spacing:0.5px;
+  }
+  .ask-btn:disabled{ opacity:0.4; }
+
+  .response-card{
+    display:none;
+    width:100%;
+    max-width:460px;
+    background:var(--panel);
+    border-left:2px solid var(--thread);
+    padding:18px 20px;
+    margin-bottom:16px;
+    font-size:16px;
+    line-height:1.6;
+  }
+
+  .status-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    width:100%;
+    max-width:460px;
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:14px;
+  }
+  .status-bar strong{ color:var(--parchment); }
+
+  /* Signature subscribe element: styled like a clothing hangtag */
+  .hangtag{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:var(--panel);
+    border:1px solid var(--thread-dim);
+    padding:12px 20px 12px 26px;
+    border-radius:2px;
+    cursor:pointer;
+    margin-top:6px;
+    clip-path:polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+  }
+  .hangtag .hole{
+    position:absolute;
+    left:6px; top:50%;
+    transform:translateY(-50%);
+    width:5px; height:5px;
+    border-radius:50%;
+    background:var(--bg);
+    border:1px solid var(--stitch);
+  }
+  .hangtag-text{
+    font-family:'Bodoni Moda', serif;
+    font-style:italic;
+    font-size:15px;
+  }
+  .hangtag-price{ font-size:12px; color:var(--muted); }
+
+  .loading{
+    display:none;
+    font-size:13px;
+    color:var(--muted);
+    font-style:italic;
+    margin:8px 0 16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="tape">
+  <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span>
+</div>
+
+<header>
+  <div class="kicker">персональный подбор образа</div>
+  <h1>Стилист</h1>
+</header>
+
+<div class="status-bar">
+  <span id="statusText">Загрузка статуса…</span>
+  <span id="quotaText"></span>
+</div>
+
+<div class="card">
+  <label class="field-label">Опишите ситуацию</label>
+  <textarea id="messageInput" placeholder="Например: иду на свидание вечером, на улице +5, хочу выглядеть уверенно"></textarea>
+
+  <label class="swatch-upload" for="photoInput">
+    <div class="swatch-box" id="swatchPreview">＋</div>
+    <span class="swatch-text" id="swatchText">Прикрепить фото вещи (необязательно)</span>
+  </label>
+  <input type="file" id="photoInput" accept="image/*">
+
+  <button class="ask-btn" id="askBtn">Собрать образ</button>
+</div>
+
+<p class="loading" id="loadingText">Стилист подбирает образ…</p>
+
+<div class="response-card" id="responseCard"></div>
+
+<div class="stitch-divider"></div>
+
+<div id="subscribeBlock" style="display:none; text-align:center;">
+  <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Бесплатные запросы на сегодня закончились</p>
+  <div class="hangtag" id="hangtagBtn">
+    <span class="hole"></span>
+    <span class="hangtag-text">Подписка</span>
+    <span class="hangtag-price">199 ⭐ / 30 дней</span>
+  </div>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+// ЗАМЕНИ на адрес своего backend-сервера (см. инструкцию по деплою)
+const API_BASE_URL = "ВСТАВЬ_СЮДА_АДРЕС_ТВОЕГО_BACKEND";
+
+const initData = tg ? tg.initData : "";
+
+let photoBase64 = null;
+
+const messageInput = document.getElementById('messageInput');
+const photoInput = document.getElementById('photoInput');
+const swatchPreview = document.getElementById('swatchPreview');
+const swatchText = document.getElementById('swatchText');
+const askBtn = document.getElementById('askBtn');
+const responseCard = document.getElementById('responseCard');
+const loadingText = document.getElementById('loadingText');
+const statusText = document.getElementById('statusText');
+const quotaText = document.getElementById('quotaText');
+const subscribeBlock = document.getElementById('subscribeBlock');
+const hangtagBtn = document.getElementById('hangtagBtn');
+
+photoInput.addEventListener('change', () => {
+  const file = photoInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    photoBase64 = reader.result;
+    swatchPreview.innerHTML = `<img src="${photoBase64}">`;
+    swatchText.textContent = "Фото прикреплено";
+  };
+  reader.readAsDataURL(file);
+});
+
+async function loadStatus(){
+  try{
+    const res = await fetch(`${API_BASE_URL}/api/status`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({initData})
+    });
+    const data = await res.json();
+    if (data.subscribed) {
+      statusText.textContent = "Подписка активна";
+      quotaText.textContent = `до ${data.subscribed_until}`;
+      subscribeBlock.style.display = 'none';
+    } else {
+      statusText.textContent = "Бесплатный доступ";
+      quotaText.textContent = `осталось: ${data.free_left}/${data.free_total}`;
+      subscribeBlock.style.display = data.free_left <= 0 ? 'block' : 'none';
+    }
+  } catch(e){
+    statusText.textContent = "Не удалось получить статус";
+  }
+}
+
+askBtn.addEventListener('click', async () => {
+  const text = messageInput.value.trim();
+  if (!text && !photoBase64) return;
+
+  askBtn.disabled = true;
+  loadingText.style.display = 'block';
+  responseCard.style.display = 'none';
+
+  try{
+    const res = await fetch(`${API_BASE_URL}/api/advice`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({initData, message: text, image: photoBase64})
+    });
+    const data = await res.json();
+
+    if (data.error === 'limit_reached') {
+      subscribeBlock.style.display = 'block';
+      loadingText.style.display = 'none';
+      askBtn.disabled = false;
+      return;
+    }
+
+    responseCard.textContent = data.reply;
+    responseCard.style.display = 'block';
+    loadStatus();
+  } catch(e){
+    responseCard.textContent = "Не получилось получить совет. Попробуйте ещё раз.";
+    responseCard.style.display = 'block';
+  }
+
+  loadingText.style.display = 'none';
+  askBtn.disabled = false;
+});
+
+hangtagBtn.addEventListener('click', () => {
+  if (tg) {
+    tg.showAlert("Чтобы оформить подписку, вернитесь в чат с ботом и нажмите /subscribe");
+  }
+});
+
+loadStatus();
+</script>
+</body>
+</html>
